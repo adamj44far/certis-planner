@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certis Smart Deployment Planner</title>
+<style>
+:root {
+  --navy:       #1F3864;
+  --navy-hover: #2A4A82;
+  --blue-acc:   #DCE6F1;
+  --blue-mid:   #4A6FA5;
+  --bg:         #F2F5FA;
+  --surface:    #FFFFFF;
+  --border:     #C8D8EC;
+  --t1:         #1F3864;
+  --t2:         #4A6FA5;
+  --t3:         #8A9BBC;
+
+  --casey:   #1E96B0;  --casey-bg:   #D4EEF5;
+  --peter:   #C96800;  --peter-bg:   #FCE8C8;
+  --crystal: #6B4DB8;  --crystal-bg: #E4DCFA;
+  --oscar:   #2E8040;  --oscar-bg:   #D0EDDA;
+
+  --z1-fill: #D4EEF5; --z1-stroke: #1E96B0;
+  --z2-fill: #FCE8C8; --z2-stroke: #C96800;
+  --z3-fill: #D4EEF5; --z3-stroke: #1E96B0;
+  --z4-fill: #E4DCFA; --z4-stroke: #6B4DB8;
+
+  --sh1: 0 1px 4px rgba(31,56,100,.07);
+  --sh2: 0 4px 18px rgba(31,56,100,.12);
+  --r:   8px;  --rl: 12px;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --navy: #3A5C9E; --navy-hover: #4A6CB0;
+  --blue-acc: #192840; --blue-mid: #7090C8;
+  --bg: #0D1420; --surface: #111C2E; --border: #1E3050;
+  --t1: #E0EAF8; --t2: #8AAAD8; --t3: #4A6888;
+  --casey-bg: #0D2E3A; --peter-bg: #2E1800; --crystal-bg: #1E1040; --oscar-bg: #0C2018;
+  --z1-fill: #0D2E3A; --z2-fill: #2E1800; --z3-fill: #0D2E3A; --z4-fill: #1E1040;
+}}
+:root[data-theme="light"] {
+  --navy:#1F3864; --navy-hover:#2A4A82; --blue-acc:#DCE6F1; --blue-mid:#4A6FA5;
+  --bg:#F2F5FA; --surface:#FFFFFF; --border:#C8D8EC;
+  --t1:#1F3864; --t2:#4A6FA5; --t3:#8A9BBC;
+  --casey-bg:#D4EEF5; --peter-bg:#FCE8C8; --crystal-bg:#E4DCFA; --oscar-bg:#D0EDDA;
+  --z1-fill:#D4EEF5; --z2-fill:#FCE8C8; --z3-fill:#D4EEF5; --z4-fill:#E4DCFA;
+}
+:root[data-theme="dark"] {
+  --navy:#3A5C9E; --navy-hover:#4A6CB0; --blue-acc:#192840; --blue-mid:#7090C8;
+  --bg:#0D1420; --surface:#111C2E; --border:#1E3050;
+  --t1:#E0EAF8; --t2:#8AAAD8; --t3:#4A6888;
+  --casey-bg:#0D2E3A; --peter-bg:#2E1800; --crystal-bg:#1E1040; --oscar-bg:#0C2018;
+  --z1-fill:#0D2E3A; --z2-fill:#2E1800; --z3-fill:#0D2E3A; --z4-fill:#1E1040;
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+body {
+  font-family: -apple-system,'Segoe UI',system-ui,sans-serif;
+  background: var(--bg); color: var(--t1);
+  min-height: 100vh; display: flex; flex-direction: column;
+  font-size: 14px; line-height: 1.5;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--navy); color: #fff;
+  height: 58px; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 20px;
+  flex-shrink: 0; position: sticky; top: 0; z-index: 50;
+}
+.hd-brand { display:flex; align-items:center; gap:10px; }
+.hd-logo {
+  width:34px; height:34px; border-radius:7px; background:#fff;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.hd-text .title  { font-size:14px; font-weight:700; letter-spacing:.01em; }
+.hd-text .sub    { font-size:10px; color:rgba(255,255,255,.55); letter-spacing:.09em; text-transform:uppercase; }
+.hd-right { display:flex; align-items:center; gap:8px; }
+.icon-btn {
+  background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18);
+  color:#fff; border-radius:6px; padding:5px 11px; cursor:pointer;
+  font-size:12px; transition:background .15s;
+}
+.icon-btn:hover { background:rgba(255,255,255,.2); }
+
+main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+/* ── SCREEN SYSTEM ── */
+.screen { display:none; flex:1; flex-direction:column; overflow:auto; }
+.screen.active { display:flex; }
+
+/* ══════════════════════════════════════
+   SCREEN 1 — SITE SELECTOR
+══════════════════════════════════════ */
+#s1 { align-items:center; padding:48px 20px 60px; }
+.s1-inner { width:100%; max-width:700px; }
+.eyebrow {
+  font-size:10px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--t3); margin-bottom:6px;
+}
+.page-h1 { font-size:26px; font-weight:800; letter-spacing:-.02em; color:var(--t1); text-wrap:balance; }
+.page-desc { font-size:14px; color:var(--t2); margin-top:6px; max-width:480px; }
+.site-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:32px;
+}
+.site-card {
+  background:var(--surface); border:2px solid var(--border);
+  border-radius:var(--rl); padding:24px 22px; cursor:pointer;
+  transition:all .18s; position:relative; display:flex;
+  flex-direction:column; gap:14px; box-shadow:var(--sh1);
+}
+.site-card.can-click:hover {
+  border-color:var(--navy); box-shadow:var(--sh2); transform:translateY(-2px);
+}
+.site-card.can-click:focus-visible { outline:3px solid var(--navy); outline-offset:2px; }
+.site-card.locked { opacity:.5; cursor:not-allowed; pointer-events:none; }
+.cs-badge {
+  position:absolute; top:12px; right:12px;
+  background:var(--t3); color:#fff;
+  font-size:9px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  padding:3px 8px; border-radius:20px;
+}
+.site-icon {
+  width:46px; height:46px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--blue-acc); flex-shrink:0;
+}
+.site-card.can-click .site-icon { background:var(--navy); }
+.site-name { font-size:16px; font-weight:700; color:var(--t1); }
+.site-blurb { font-size:12px; color:var(--t2); line-height:1.5; }
+
+/* ══════════════════════════════════════
+   SCREEN 2 — ZONE MAP
+══════════════════════════════════════ */
+#s2 { overflow:hidden; }
+.map-topbar {
+  background:var(--surface); border-bottom:1px solid var(--border);
+  padding:12px 18px; display:flex; align-items:center; gap:10px;
+  flex-shrink:0; flex-wrap:wrap;
+}
+.back-btn {
+  background:none; border:1px solid var(--border); border-radius:6px;
+  padding:6px 12px; cursor:pointer; font-size:12px; color:var(--t2);
+  display:flex; align-items:center; gap:5px; transition:all .15s; white-space:nowrap;
+}
+.back-btn:hover { background:var(--blue-acc); color:var(--t1); }
+.topbar-title { font-size:15px; font-weight:700; }
+.topbar-hint { font-size:11px; color:var(--t3); }
+.summary-link {
+  margin-left:auto; background:var(--navy); color:#fff;
+  border:none; border-radius:6px; padding:7px 14px; cursor:pointer;
+  font-size:12px; font-weight:600; transition:background .15s; white-space:nowrap;
+}
+.summary-link:hover { background:var(--navy-hover); }
+.map-body { flex:1; display:flex; overflow:hidden; min-height:0; }
+
+/* floor plan container */
+.fp-container {
+  flex:1; overflow:auto; padding:20px;
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+}
+.fp-label {
+  font-size:10px; font-weight:700; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--t3); align-self:flex-start;
+}
+.fp-svg { width:100%; max-width:580px; display:block; cursor:default; }
+.zone-g { cursor:pointer; }
+.zone-g:focus-visible { outline:2px dashed var(--navy); outline-offset:3px; }
+.zone-g rect, .zone-g polygon { transition:filter .12s; }
+.zone-g:hover rect, .zone-g:hover polygon { filter:brightness(.93); }
+.zone-g.sel rect, .zone-g.sel polygon { stroke-width:3 !important; }
+
+/* legend */
+.fp-legend {
+  display:flex; flex-wrap:wrap; gap:10px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r); padding:10px 14px; max-width:580px; width:100%;
+}
+.leg-item { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--t2); }
+.leg-sw { width:13px; height:13px; border-radius:3px; border:2px solid; flex-shrink:0; }
+
+/* info panel */
+.info-panel {
+  width:310px; background:var(--surface); border-left:1px solid var(--border);
+  display:flex; flex-direction:column; flex-shrink:0; overflow-y:auto;
+  transform:translateX(100%); transition:transform .28s cubic-bezier(.16,1,.3,1);
+}
+.info-panel.open { transform:translateX(0); }
+.ip-toprow {
+  padding:16px 16px 12px; border-bottom:1px solid var(--border);
+  display:flex; align-items:flex-start; justify-content:space-between; gap:8px;
+}
+.ip-zone-ey { font-size:9px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; color:var(--t3); margin-bottom:2px; }
+.ip-zone-nm { font-size:14px; font-weight:700; color:var(--t1); line-height:1.3; }
+.close-btn {
+  background:none; border:1px solid var(--border); border-radius:6px;
+  width:28px; height:28px; cursor:pointer; color:var(--t3); font-size:17px;
+  line-height:1; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:all .12s;
+}
+.close-btn:hover { background:var(--blue-acc); color:var(--t1); }
+.ip-robot-row {
+  padding:14px 16px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:12px;
+}
+.robot-circle {
+  width:50px; height:50px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.robot-nm  { font-size:18px; font-weight:900; letter-spacing:-.01em; }
+.robot-fnm { font-size:10px; color:var(--t3); margin-top:1px; line-height:1.4; }
+.ip-sec { padding:12px 16px; border-bottom:1px solid var(--border); }
+.ip-sec-lbl { font-size:9px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; color:var(--t3); margin-bottom:4px; }
+.ip-sec-body { font-size:12px; line-height:1.6; color:var(--t2); }
+.ip-sec-body.cap { color:var(--t1); font-weight:500; }
+.ip-cta {
+  margin:16px; background:var(--navy); color:#fff; border:none;
+  border-radius:var(--r); padding:11px 14px; font-size:12px; font-weight:600;
+  cursor:pointer; width:calc(100% - 32px); transition:background .15s;
+}
+.ip-cta:hover { background:var(--navy-hover); }
+
+/* ══════════════════════════════════════
+   SCREEN 3 — SUMMARY
+══════════════════════════════════════ */
+#s3 { align-items:center; padding:36px 20px 60px; }
+.s3-inner { width:100%; max-width:820px; }
+.s3-toprow {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  flex-wrap:wrap; gap:12px; margin-bottom:28px;
+}
+.s3-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.print-btn {
+  display:inline-flex; align-items:center; gap:5px;
+  background:none; border:1px solid var(--border); border-radius:var(--r);
+  padding:8px 13px; font-size:12px; color:var(--t2); cursor:pointer;
+  transition:all .15s;
+}
+.print-btn:hover { background:var(--blue-acc); color:var(--t1); }
+.tbl-wrap { overflow-x:auto; border-radius:var(--rl); border:1px solid var(--border); box-shadow:var(--sh1); }
+table { width:100%; border-collapse:collapse; background:var(--surface); }
+thead { background:var(--navy); }
+th { padding:13px 16px; text-align:left; font-size:10px; font-weight:700;
+     letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.8); }
+td { padding:16px; border-top:1px solid var(--border); vertical-align:top; font-size:13px; }
+.td-zone { font-weight:700; color:var(--t1); min-width:145px; }
+.td-sub { font-size:10px; color:var(--t3); font-weight:400; margin-top:2px; }
+.td-robot { min-width:110px; }
+.r-pill {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:4px 10px 4px 7px; border-radius:20px;
+  font-size:11px; font-weight:800;
+}
+.r-dot { width:7px; height:7px; border-radius:50%; }
+.td-rat { color:var(--t2); line-height:1.65; min-width:240px; font-size:12px; }
+.disclaimer {
+  margin-top:20px; padding:13px 16px;
+  background:var(--blue-acc); border-left:3px solid var(--navy);
+  border-radius:0 var(--r) var(--r) 0; font-size:11px; color:var(--t2); line-height:1.6;
+}
+.disclaimer strong { color:var(--t1); }
+
+/* ── PUDO PEAK/OFF-PEAK TOGGLE ── */
+.pudo-toggle-sec {
+  padding:14px 16px; border-top:1px solid var(--border); display:none;
+}
+.pudo-toggle-sec.visible { display:block; }
+.pudo-toggle-pill {
+  display:flex; border:1.5px solid var(--peter); border-radius:6px;
+  overflow:hidden; margin-top:8px; margin-bottom:14px;
+}
+.pudo-toggle-pill button {
+  flex:1; border:none; background:none; cursor:pointer;
+  font-size:11px; font-weight:700; padding:7px 0;
+  color:var(--peter); transition:background .15s, color .15s;
+  letter-spacing:.03em;
+}
+.pudo-toggle-pill button.active {
+  background:var(--peter); color:#fff;
+}
+.pudo-count-row {
+  display:flex; align-items:center; gap:12px; margin-bottom:10px;
+}
+.pudo-count-num {
+  font-size:42px; font-weight:900; letter-spacing:-.03em;
+  color:var(--peter); line-height:1; transition:opacity .18s;
+  font-variant-numeric:tabular-nums;
+}
+.pudo-count-num.fade { opacity:0; }
+.pudo-count-label { font-size:11px; color:var(--t2); line-height:1.4; }
+.pudo-count-label strong { display:block; font-size:12px; color:var(--t1); margin-bottom:1px; }
+.pudo-meta { font-size:11px; color:var(--t2); line-height:1.5; }
+.pudo-meta span { font-weight:600; color:var(--t1); }
+
+/* ══════════════════════════════════════
+   SCREEN 4 — FLEET CALCULATOR
+══════════════════════════════════════ */
+#s4 { align-items:center; padding:36px 20px 60px; }
+.s4-inner { width:100%; max-width:860px; }
+.s4-toprow {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  flex-wrap:wrap; gap:12px; margin-bottom:24px;
+}
+.calc-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--rl); padding:20px 22px; box-shadow:var(--sh1);
+  margin-bottom:14px;
+}
+.calc-card-title {
+  font-size:10px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--t3); margin-bottom:16px;
+}
+.calc-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:14px;
+}
+.calc-field { display:flex; flex-direction:column; gap:5px; }
+.calc-field label { font-size:11px; font-weight:600; color:var(--t2); }
+.calc-field input {
+  background:var(--bg); border:1.5px solid var(--border);
+  border-radius:var(--r); padding:8px 11px; font-size:13px;
+  color:var(--t1); font-family:inherit; transition:border-color .15s; width:100%;
+}
+.calc-field input:focus { outline:none; border-color:var(--navy); }
+.auto-calc-note {
+  font-size:11px; color:var(--t3); margin-top:10px;
+  display:flex; align-items:center; gap:5px;
+}
+.calc-output { margin-top:24px; display:flex; flex-direction:column; gap:14px; }
+.out-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--rl); padding:20px 22px; box-shadow:var(--sh1);
+}
+.out-card-title {
+  font-size:10px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--t3); margin-bottom:16px;
+}
+.stat-pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.stat-card {
+  border:1px solid var(--border); border-radius:var(--r);
+  padding:16px 18px; background:var(--bg);
+}
+.stat-card-lbl { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:10px; }
+.stat-num { font-size:52px; font-weight:900; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
+.stat-icons { margin:10px 0 5px; display:flex; gap:3px; flex-wrap:wrap; min-height:26px; }
+.stat-ratio { font-size:11px; color:var(--t2); }
+.fleet-hero-wrap {
+  border:1px solid var(--border); border-radius:var(--r);
+  padding:28px 20px; background:var(--bg); text-align:center;
+}
+.fleet-hero-num {
+  font-size:72px; font-weight:900; letter-spacing:-.04em;
+  line-height:1; color:var(--peter); font-variant-numeric:tabular-nums;
+}
+.fleet-hero-label { font-size:15px; font-weight:700; color:var(--t1); margin-top:8px; }
+.fleet-hero-desc { font-size:12px; color:var(--t2); margin-top:8px; line-height:1.65; max-width:480px; margin-left:auto; margin-right:auto; }
+.gantt-scroll { overflow-x:auto; }
+.gantt-legend {
+  display:flex; gap:16px; margin-top:12px; flex-wrap:wrap;
+  font-size:11px; color:var(--t2); align-items:center;
+}
+.gantt-legend-item { display:flex; align-items:center; gap:5px; }
+.gantt-legend-swatch { width:14px; height:10px; border-radius:2px; flex-shrink:0; }
+@media (max-width:580px) {
+  .calc-grid { grid-template-columns:1fr; }
+  .stat-pair  { grid-template-columns:1fr; }
+  .fleet-hero-num { font-size:52px; }
+}
+
+/* ── FOOTER ── */
+footer {
+  background:var(--surface); border-top:1px solid var(--border);
+  padding:12px 20px; display:flex; align-items:center;
+  justify-content:space-between; font-size:10px; color:var(--t3); flex-shrink:0;
+}
+.ai-badge {
+  display:inline-flex; align-items:center; gap:3px;
+  background:var(--blue-acc); border:1px solid var(--border);
+  border-radius:20px; padding:3px 9px; font-size:10px; font-weight:600; color:var(--t2);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width:580px) {
+  .site-grid { grid-template-columns:1fr; }
+  .info-panel {
+    position:fixed; bottom:0; left:0; right:0;
+    width:100%; height:65vh; transform:translateY(100%);
+    border-left:none; border-top:1px solid var(--border);
+    border-radius:16px 16px 0 0; z-index:200;
+  }
+  .info-panel.open { transform:translateY(0); }
+  .topbar-hint { display:none; }
+}
+@media print {
+  header,footer,.s3-toprow,.ai-badge,.disclaimer { -webkit-print-color-adjust:exact; }
+  #s1,#s2 { display:none !important; }
+  #s3 { display:flex !important; padding:0; }
+  .s3-actions,.back-btn { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .info-panel { transition:none; }
+  .site-card { transition:none; }
+  .zone-g rect { transition:none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-brand">
+    <div class="hd-logo">
+      <svg width="20" height="22" viewBox="0 0 20 22" fill="none">
+        <path d="M10 1L2 4.5v6c0 4.65 3.45 8.97 8 10.5 4.55-1.53 8-5.85 8-10.5v-6L10 1z" fill="#1F3864"/>
+        <path d="M7.5 11l-2-2-1 1 3 3 6.5-6.5-1-1L7.5 11z" fill="white"/>
+      </svg>
+    </div>
+    <div class="hd-text">
+      <div class="title">Certis Smart Deployment Planner</div>
+      <div class="sub">Security Robot Advisory</div>
+    </div>
+  </div>
+  <div class="hd-right">
+    <button class="icon-btn" onclick="toggleTheme()">◑ Theme</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ══ SCREEN 1 ══ -->
+<div class="screen active" id="s1">
+  <div class="s1-inner">
+    <div class="eyebrow">Step 1 — Select Site</div>
+    <h1 class="page-h1">Where are you deploying?</h1>
+    <p class="page-desc">Select a site type to see the recommended security robot for each zone.</p>
+
+    <div class="site-grid">
+      <!-- Shopping Mall — active -->
+      <div class="site-card can-click" tabindex="0" role="button"
+           onclick="go(2)" onkeydown="if(event.key==='Enter'||event.key===' ')go(2)">
+        <div class="site-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+            <rect x="1" y="8" width="20" height="12" rx="1.5"/>
+            <path d="M7 8V6a4 4 0 018 0v2"/>
+            <line x1="11" y1="12" x2="11" y2="17"/>
+            <line x1="8.5" y1="14.5" x2="13.5" y2="14.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="site-name">Shopping Mall</div>
+          <div class="site-blurb">High-footfall retail complexes with congregation zones, concourse areas, and curbside PUDO.</div>
+        </div>
+      </div>
+
+      <!-- Transport Hub -->
+      <div class="site-card locked">
+        <span class="cs-badge">Coming Soon</span>
+        <div class="site-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#8A9BBC" stroke-width="1.8" stroke-linecap="round">
+            <rect x="1" y="8" width="20" height="9" rx="2"/>
+            <path d="M5 8V6a2 2 0 012-2h8a2 2 0 012 2v2"/>
+            <circle cx="5.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="site-name">Transport Hub</div>
+          <div class="site-blurb">Bus interchanges, MRT stations, and multi-modal transit facilities.</div>
+        </div>
+      </div>
+
+      <!-- Industrial -->
+      <div class="site-card locked">
+        <span class="cs-badge">Coming Soon</span>
+        <div class="site-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#8A9BBC" stroke-width="1.8" stroke-linecap="round">
+            <path d="M2 20V8l5-4 5 4V20"/><path d="M12 20v-8l5-3 3 3v8"/>
+            <line x1="6" y1="20" x2="6" y2="12"/><line x1="9" y1="12" x2="9" y2="20"/>
+          </svg>
+        </div>
+        <div>
+          <div class="site-name">Industrial / Logistics</div>
+          <div class="site-blurb">Warehouses, distribution centres, and manufacturing plants.</div>
+        </div>
+      </div>
+
+      <!-- Public Space -->
+      <div class="site-card locked">
+        <span class="cs-badge">Coming Soon</span>
+        <div class="site-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#8A9BBC" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="11" cy="8" r="3"/><circle cx="4" cy="14" r="2"/><circle cx="18" cy="14" r="2"/>
+            <path d="M11 11v9M4 16v4M18 16v4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="site-name">Public Community Space</div>
+          <div class="site-blurb">Parks, civic plazas, sports hubs, and community gathering areas.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 2 ══ -->
+<div class="screen" id="s2">
+  <div class="map-topbar">
+    <button class="back-btn" onclick="go(1)">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2L4 6l4 4"/></svg>
+      Sites
+    </button>
+    <div>
+      <div class="topbar-title">Shopping Mall</div>
+      <div class="topbar-hint">Click a zone to see the recommended robot</div>
+    </div>
+    <button class="summary-link" onclick="go(3)">View Summary →</button>
+  </div>
+
+  <div class="map-body">
+    <div class="fp-container">
+      <div class="fp-label">Floor Plan — Schematic View (not to scale)</div>
+
+      <!-- ═══════════ FLOOR PLAN SVG ═══════════ -->
+      <svg class="fp-svg" viewBox="0 0 580 500" xmlns="http://www.w3.org/2000/svg"
+           role="group" aria-label="Shopping mall schematic floor plan">
+        <defs>
+          <marker id="arr" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+            <path d="M0,0 L7,3.5 L0,7 Z" style="fill:var(--z2-stroke)" opacity=".7"/>
+          </marker>
+        </defs>
+
+        <!-- Street label -->
+        <text x="290" y="492" text-anchor="middle" style="font:600 10px system-ui;fill:var(--t3);letter-spacing:.12em">STREET / ROAD</text>
+        <line x1="50" y1="483" x2="200" y2="483" style="stroke:var(--border)" stroke-dasharray="5 3"/>
+        <line x1="380" y1="483" x2="530" y2="483" style="stroke:var(--border)" stroke-dasharray="5 3"/>
+
+        <!-- ZONE 2 — PUDO (outside building) -->
+        <g class="zone-g" id="zg2" role="button" tabindex="0" aria-label="Zone 2: PUDO area — click for details"
+           onclick="selectZone('z2')" onkeydown="if(event.key==='Enter'||event.key===' ')selectZone('z2')">
+          <rect x="50" y="415" width="480" height="62" rx="5"
+                style="fill:var(--z2-fill);stroke:var(--z2-stroke)" stroke-width="2"/>
+          <!-- car silhouettes -->
+          <g style="opacity:.45">
+            <rect x="85"  y="432" width="40" height="17" rx="3" style="fill:var(--z2-stroke)"/>
+            <rect x="91"  y="426" width="28" height="11" rx="2" style="fill:var(--z2-stroke)"/>
+            <circle cx="92"  cy="449" r="4" style="fill:var(--z2-stroke)"/>
+            <circle cx="118" cy="449" r="4" style="fill:var(--z2-stroke)"/>
+          </g>
+          <g style="opacity:.3">
+            <rect x="175" y="432" width="40" height="17" rx="3" style="fill:var(--z2-stroke)"/>
+            <rect x="181" y="426" width="28" height="11" rx="2" style="fill:var(--z2-stroke)"/>
+            <circle cx="182" cy="449" r="4" style="fill:var(--z2-stroke)"/>
+            <circle cx="208" cy="449" r="4" style="fill:var(--z2-stroke)"/>
+          </g>
+          <text x="360" y="440" style="font:700 12px system-ui;fill:var(--peter)">Zone 2</text>
+          <text x="360" y="456" style="font:500 11px system-ui;fill:var(--peter)">PUDO (Pick-Up Drop-Off)</text>
+          <rect x="475" y="427" width="46" height="18" rx="9" style="fill:var(--peter);opacity:.15"/>
+          <text x="498" y="440" text-anchor="middle" style="font:700 10px system-ui;fill:var(--peter)">PeTER</text>
+        </g>
+
+        <!-- drop-off arrow from building to PUDO -->
+        <line x1="290" y1="415" x2="290" y2="408" style="stroke:var(--z2-stroke)" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+        <!-- Building shell -->
+        <rect x="50" y="38" width="480" height="375" rx="6"
+              style="fill:var(--bg);stroke:var(--border)" stroke-width="2.5"/>
+        <text x="290" y="27" text-anchor="middle"
+              style="font:600 9px system-ui;fill:var(--t3);letter-spacing:.14em">SHOPPING MALL</text>
+
+        <!-- ZONE 4 — Left corridor -->
+        <g class="zone-g" id="zg4a" role="button" tabindex="0" aria-label="Zone 4: left corridor — click for details"
+           onclick="selectZone('z4')" onkeydown="if(event.key==='Enter'||event.key===' ')selectZone('z4')">
+          <rect x="52" y="40" width="118" height="371" rx="4"
+                style="fill:var(--z4-fill);stroke:var(--z4-stroke)" stroke-width="1.5"/>
+          <!-- escalator icons -->
+          <g style="opacity:.4;stroke:var(--crystal);fill:none" stroke-width="1.5">
+            <rect x="75" y="180" width="22" height="28" rx="2"/>
+            <line x1="75" y1="208" x2="97" y2="180"/>
+            <rect x="75" y="228" width="22" height="28" rx="2"/>
+            <line x1="97" y1="228" x2="75" y2="256"/>
+          </g>
+          <text x="111" y="143" text-anchor="middle" transform="rotate(-90,111,143)"
+                style="font:700 11px system-ui;fill:var(--crystal)">Zone 4</text>
+          <text x="111" y="168" text-anchor="middle" transform="rotate(-90,111,168)"
+                style="font:500 9px system-ui;fill:var(--crystal)">Common Areas</text>
+        </g>
+
+        <!-- ZONE 4 — Right corridor -->
+        <g class="zone-g" id="zg4b" role="button" tabindex="0" aria-label="Zone 4: right corridor — click for details"
+           onclick="selectZone('z4')" onkeydown="if(event.key==='Enter'||event.key===' ')selectZone('z4')">
+          <rect x="410" y="40" width="118" height="371" rx="4"
+                style="fill:var(--z4-fill);stroke:var(--z4-stroke)" stroke-width="1.5"/>
+          <g style="opacity:.4;stroke:var(--crystal);fill:none" stroke-width="1.5">
+            <rect x="433" y="180" width="22" height="28" rx="2"/>
+            <line x1="433" y1="208" x2="455" y2="180"/>
+            <rect x="433" y="228" width="22" height="28" rx="2"/>
+            <line x1="455" y1="228" x2="433" y2="256"/>
+          </g>
+          <text x="469" y="143" text-anchor="middle" transform="rotate(90,469,143)"
+                style="font:700 11px system-ui;fill:var(--crystal)">Zone 4</text>
+          <text x="469" y="168" text-anchor="middle" transform="rotate(90,469,168)"
+                style="font:500 9px system-ui;fill:var(--crystal)">Common Areas</text>
+        </g>
+
+        <!-- ZONE 4 — Top strip (upper corridor) -->
+        <g class="zone-g" id="zg4c" role="button" tabindex="0" aria-label="Zone 4: upper corridor — click for details"
+           onclick="selectZone('z4')" onkeydown="if(event.key==='Enter'||event.key===' ')selectZone('z4')">
+          <rect x="170" y="40" width="240" height="105" rx="4"
+                style="fill:var(--z4-fill);stroke:var(--z4-stroke)" stroke-width="1.5"/>
+          <text x="290" y="78" text-anchor="middle"
+                style="font:700 11px system-ui;fill:var(--crystal)">Zone 4 — Common Areas</text>
+          <text x="290" y="94" text-anchor="middle"
+                style="font:400 10px system-ui;fill:var(--crystal);opacity:.8">Escalators · Corridors · Toilet Vicinities</text>
+          <rect x="251" y="103" width="78" height="17" rx="8.5" style="fill:var(--crystal);opacity:.15"/>
+          <text x="290" y="115" text-anchor="middle" style="font:700 10px system-ui;fill:var(--crystal)">Crystal</text>
+        </g>
+
+        <!-- ZONE 3 — Congregation -->
+        <g class="zone-g" id="zg3" role="button" tabindex="0" aria-label="Zone 3: Indoor congregation zones — click for details"
+           onclick="selectZone('z3')" onkeydown="if(event.key==='Enter'||event.key===' ')selectZone('z3')">
+          <rect x="170" y="145" width="240" height="185" rx="4"
+                style="fill:var(--z1-fill);stroke:var(--z1-stroke)" stroke-width="1.5"/>
+          <!-- food court table circles -->
+          <g style="opacity:.4;stroke:var(--casey);fill:none" stroke-width="1.5">
+            <circle cx="225" cy="212" r="13"/><circle cx="225" cy="212" r="4" style="fill:var(--casey);opacity:.5"/>
+            <circle cx="270" cy="232" r="13"/><circle cx="270" cy="232" r="4" style="fill:var(--casey);opacity:.5"/>
+            <circle cx="315" cy="212" r="13"/><circle cx="315" cy="212" r="4" style="fill:var(--casey);opacity:.5"/>
+            <circle cx="355" cy="232" r="13"/><circle cx="355" cy="232" r="4" style="fill:var(--casey);opacity:.5"/>
+            <circle cx="240" cy="270" r="13"/><circle cx="240" cy="270" r="4" style="fill:var(--casey);opacity:.5"/>
+            <circle cx="340" cy="270" r="13"/><circle cx="340" cy="270" r="4" style="fill:var(--casey);opacity:.5"/>
+          </g>
+          <text x="290" y="168" text-anchor="middle" style="font:700 12px system-ui;fill:var(--casey)">Zone 3</text>
+          <text x="290" y="183" text-anchor="middle" style="font:500 10px system-ui;fill:var(--casey)">Congregation Zones</text>
+          <text x="290" y="197" text-anchor="middle" style="font:400 9px system-ui;fill:var(--casey);opacity:.75">Food Court · Atrium · Events</text>
+          <rect x="251" y="308" width="78" height="17" rx="8.5" style="fill:var(--casey);opacity:.15"/>
+          <text x="290" y="320" text-anchor="middle" style="font:700 10px system-ui;fill:var(--casey)">Casey</text>
+        </g>
+
+        <!-- ZONE 1 — Entrance -->
+        <g class="zone-g" id="zg1" role="button" tabindex="0" aria-label="Zone 1: Main entrance/exit — click for details"
+           onclick="selectZone('z1')" onkeydown="if(event.key==='Enter'||event.key===' ')selectZone('z1')">
+          <rect x="170" y="330" width="240" height="83" rx="4"
+                style="fill:var(--z1-fill);stroke:var(--z1-stroke)" stroke-width="1.5"/>
+          <!-- people flow arrows -->
+          <g style="stroke:var(--casey);opacity:.5" stroke-width="2" fill="none" stroke-linecap="round">
+            <line x1="270" y1="404" x2="270" y2="392"/>
+            <path d="M265 396 L270 390 L275 396"/>
+            <line x1="290" y1="406" x2="290" y2="392"/>
+            <path d="M285 397 L290 391 L295 397"/>
+            <line x1="310" y1="404" x2="310" y2="392"/>
+            <path d="M305 396 L310 390 L315 396"/>
+          </g>
+          <text x="290" y="353" text-anchor="middle" style="font:700 12px system-ui;fill:var(--casey)">Zone 1</text>
+          <text x="290" y="368" text-anchor="middle" style="font:500 10px system-ui;fill:var(--casey)">Main Entrance / Exit</text>
+          <rect x="251" y="376" width="78" height="17" rx="8.5" style="fill:var(--casey);opacity:.15"/>
+          <text x="290" y="388" text-anchor="middle" style="font:700 10px system-ui;fill:var(--casey)">Casey</text>
+        </g>
+
+        <!-- entrance threshold bar -->
+        <rect x="240" y="411" width="100" height="5" rx="2.5" style="fill:var(--navy);opacity:.12"/>
+        <text x="290" y="413" text-anchor="middle" style="font:600 7px system-ui;fill:var(--navy);opacity:.5;letter-spacing:.07em">ENTRANCE</text>
+      </svg>
+      <!-- ══════════════════════════════════ -->
+
+      <div class="fp-legend">
+        <div class="leg-item">
+          <div class="leg-sw" style="background:var(--z1-fill);border-color:var(--z1-stroke)"></div>
+          Zones 1 & 3 — Casey (indoor patrol)
+        </div>
+        <div class="leg-item">
+          <div class="leg-sw" style="background:var(--z2-fill);border-color:var(--z2-stroke)"></div>
+          Zone 2 — PeTER (curbside)
+        </div>
+        <div class="leg-item">
+          <div class="leg-sw" style="background:var(--z4-fill);border-color:var(--z4-stroke)"></div>
+          Zone 4 — Crystal (concierge)
+        </div>
+      </div>
+    </div>
+
+    <!-- INFO PANEL -->
+    <div class="info-panel" id="infopanel">
+      <div class="ip-toprow">
+        <div>
+          <div class="ip-zone-ey" id="ip-ey">—</div>
+          <div class="ip-zone-nm" id="ip-nm">Select a zone</div>
+        </div>
+        <button class="close-btn" onclick="closePanel()" aria-label="Close">×</button>
+      </div>
+      <div class="ip-robot-row">
+        <div class="robot-circle" id="ip-circle"></div>
+        <div>
+          <div class="robot-nm" id="ip-rname">—</div>
+          <div class="robot-fnm" id="ip-rfull">—</div>
+        </div>
+      </div>
+      <div class="ip-sec">
+        <div class="ip-sec-lbl">What it does</div>
+        <div class="ip-sec-body cap" id="ip-cap">—</div>
+      </div>
+      <div class="ip-sec">
+        <div class="ip-sec-lbl">Why it's recommended here</div>
+        <div class="ip-sec-body" id="ip-rat">—</div>
+      </div>
+      <!-- PUDO peak/off-peak toggle — only shown for Zone 2 -->
+      <div class="pudo-toggle-sec" id="pudo-toggle-sec">
+        <div class="ip-sec-lbl">Deployment Mode</div>
+        <div class="pudo-toggle-pill">
+          <button id="pudo-btn-off" class="active" onclick="setPudoMode('off')">Off-Peak</button>
+          <button id="pudo-btn-on"  onclick="setPudoMode('peak')">Peak</button>
+        </div>
+        <div class="pudo-count-row">
+          <div class="pudo-count-num" id="pudo-count">1</div>
+          <div id="pudo-icon-slot"></div>
+          <div class="pudo-count-label">
+            <strong id="pudo-count-label">PeTER robot</strong>
+            <span id="pudo-coverage">Coverage: 3,000 sq ft (full zone)</span>
+          </div>
+        </div>
+        <div class="pudo-meta" id="pudo-note">
+          1 robot provides full zone coverage during off-peak hours.
+        </div>
+      </div>
+      <button class="ip-cta" onclick="go(3)">View Full Deployment Summary →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 3 ══ -->
+<div class="screen" id="s3">
+  <div class="s3-inner">
+    <div class="s3-toprow">
+      <div>
+        <div class="eyebrow">Deployment Summary</div>
+        <h2 class="page-h1">Shopping Mall — Robot Deployment Plan</h2>
+      </div>
+      <div class="s3-actions">
+        <button class="back-btn" onclick="go(2)">← Back to Map</button>
+        <button class="summary-link" style="margin-left:0" onclick="go(4)">Fleet Calculator →</button>
+        <button class="print-btn" onclick="window.print()">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="1" y="4" width="11" height="7" rx="1"/>
+            <path d="M3 4V2.5h7V4"/><path d="M3.5 8h2"/><path d="M3.5 10h6"/>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Zone</th>
+            <th>Robot</th>
+            <th>Units</th>
+            <th>Deployment Rationale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-zone">
+              <div style="font-size:9px;color:var(--t3);font-weight:400;margin-bottom:2px">Zone 1</div>
+              Main Entrance / Exit
+            </td>
+            <td class="td-robot">
+              <div class="r-pill" style="background:var(--casey-bg)">
+                <div class="r-dot" style="background:var(--casey)"></div>
+                <span style="color:var(--casey)">Casey</span>
+              </div>
+            </td>
+            <td style="font-size:13px;color:var(--t1);font-weight:700;white-space:nowrap">1</td>
+            <td class="td-rat">Monitors human traffic flow at entry and exit points. Detects overcrowding that could impede safe evacuation during emergencies.</td>
+          </tr>
+          <tr>
+            <td class="td-zone">
+              <div style="font-size:9px;color:var(--t3);font-weight:400;margin-bottom:2px">Zone 2</div>
+              PUDO
+              <div class="td-sub">Pick-Up Drop-Off Point</div>
+            </td>
+            <td class="td-robot">
+              <div class="r-pill" style="background:var(--peter-bg)">
+                <div class="r-dot" style="background:var(--peter)"></div>
+                <span style="color:var(--peter)">PeTER</span>
+              </div>
+            </td>
+            <td style="font-size:13px;color:var(--t1);font-weight:700;white-space:nowrap">
+              1 <span style="font-weight:400;color:var(--t3);font-size:11px">(off-peak)</span><br>
+              3 <span style="font-weight:400;color:var(--t3);font-size:11px">(peak)</span>
+            </td>
+            <td class="td-rat">Streams live curbside video to the ops control room. Flags vehicles stationary beyond 5 minutes, enabling the control room to intervene via PA system or issue a fine. PeTER detects and escalates — it does not act directly.</td>
+          </tr>
+          <tr>
+            <td class="td-zone">
+              <div style="font-size:9px;color:var(--t3);font-weight:400;margin-bottom:2px">Zone 3</div>
+              Indoor Congregation Zones
+              <div class="td-sub">Food Court · Atrium · Events</div>
+            </td>
+            <td class="td-robot">
+              <div class="r-pill" style="background:var(--casey-bg)">
+                <div class="r-dot" style="background:var(--casey)"></div>
+                <span style="color:var(--casey)">Casey</span>
+              </div>
+            </td>
+            <td style="font-size:13px;color:var(--t1);font-weight:700;white-space:nowrap">1</td>
+            <td class="td-rat">Detects overcrowding during peak meal hours and large-scale events such as sales and roadshows. Particularly important in malls with high footfall where crowd density can obstruct pathways and complicate emergency evacuation.</td>
+          </tr>
+          <tr>
+            <td class="td-zone">
+              <div style="font-size:9px;color:var(--t3);font-weight:400;margin-bottom:2px">Zone 4</div>
+              Indoor Common Areas
+              <div class="td-sub">Escalators · Corridors · Facilities</div>
+            </td>
+            <td class="td-robot">
+              <div class="r-pill" style="background:var(--crystal-bg)">
+                <div class="r-dot" style="background:var(--crystal)"></div>
+                <span style="color:var(--crystal)">Crystal</span>
+              </div>
+            </td>
+            <td style="font-size:13px;color:var(--t1);font-weight:700;white-space:nowrap">1</td>
+            <td class="td-rat">Handles requests for directional information and supports missing child cases during high-footfall events. Visible presence near escalators and sensitive areas also serves as a deterrent to voyeurism incidents.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Note:</strong> Deployment recommendations are indicative. Final configurations are subject to site assessment by the Certis operations team.
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 4 ══ -->
+<div class="screen" id="s4">
+  <div class="s4-inner">
+    <div class="s4-toprow">
+      <div>
+        <div class="eyebrow">Fleet Size Calculator</div>
+        <h2 class="page-h1">PUDO Zone — PeTER Fleet Sizing</h2>
+      </div>
+      <button class="back-btn" onclick="go(3)">← Back to Summary</button>
+    </div>
+
+    <!-- SECTION 1 -->
+    <div class="calc-card">
+      <div class="calc-card-title">Section 1 — Operating Hours</div>
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label for="fc-open">Mall opens</label>
+          <input type="time" id="fc-open" value="08:00" step="1800" oninput="autoCalc()">
+        </div>
+        <div class="calc-field">
+          <label for="fc-close">Mall closes</label>
+          <input type="time" id="fc-close" value="22:00" step="1800" oninput="autoCalc()">
+        </div>
+        <div class="calc-field">
+          <label for="fc-peak-start">Peak hours start</label>
+          <input type="time" id="fc-peak-start" value="12:00" step="1800" oninput="autoCalc()">
+        </div>
+        <div class="calc-field">
+          <label for="fc-peak-end">Peak hours end</label>
+          <input type="time" id="fc-peak-end" value="18:00" step="1800" oninput="autoCalc()">
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="calc-card">
+      <div class="calc-card-title">Section 2 — Zone Coverage</div>
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label for="fc-area">Zone area (sq ft)</label>
+          <input type="number" id="fc-area" value="3000" min="100" oninput="autoCalc()">
+        </div>
+        <div class="calc-field">
+          <label for="fc-offpeak-sqft">Off-peak: sq ft per robot</label>
+          <input type="number" id="fc-offpeak-sqft" value="3000" min="100" oninput="autoCalc()">
+        </div>
+        <div class="calc-field">
+          <label for="fc-peak-sqft">Peak: sq ft per robot</label>
+          <input type="number" id="fc-peak-sqft" value="1000" min="100" oninput="autoCalc()">
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="calc-card">
+      <div class="calc-card-title">Section 3 — Robot Specs</div>
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label for="fc-run">Robot run time (hours)</label>
+          <input type="number" id="fc-run" value="3" min="0.5" step="0.5" oninput="autoCalc()">
+        </div>
+        <div class="calc-field">
+          <label for="fc-charge">Robot charge time (hours)</label>
+          <input type="number" id="fc-charge" value="4" min="0.5" step="0.5" oninput="autoCalc()">
+        </div>
+        <div class="calc-field">
+          <label>Robot model</label>
+          <input type="text" value="PeTER" disabled style="opacity:.55;cursor:not-allowed">
+        </div>
+      </div>
+      <p class="auto-calc-note">⟳ Results update automatically as you adjust the inputs above.</p>
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    <div id="calc-error" style="display:none;border-left:3px solid var(--peter);background:var(--peter-bg);font-size:12px;padding:10px 14px;border-radius:var(--r);margin-top:14px"></div>
+
+    <!-- OUTPUT -->
+    <div class="calc-output" id="calc-output" style="display:none">
+
+      <!-- Panel A -->
+      <div class="out-card">
+        <div class="out-card-title">A — Simultaneous Coverage Requirement</div>
+        <div class="stat-pair">
+          <div class="stat-card">
+            <div class="stat-card-lbl" style="color:var(--peter)">Off-Peak</div>
+            <div class="stat-num" id="stat-offr" style="color:var(--peter)">—</div>
+            <div class="stat-icons" id="stat-offr-icons"></div>
+            <div class="stat-ratio" id="stat-offr-ratio"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-lbl" style="color:#B83500">Peak Hours</div>
+            <div class="stat-num" id="stat-peakr" style="color:#B83500">—</div>
+            <div class="stat-icons" id="stat-peakr-icons"></div>
+            <div class="stat-ratio" id="stat-peakr-ratio"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel B -->
+      <div class="out-card">
+        <div class="out-card-title">B — Recommended Fleet Size</div>
+        <div class="fleet-hero-wrap">
+          <div class="fleet-hero-num" id="fleet-num">—</div>
+          <div class="fleet-hero-label" id="fleet-label">PeTER robots recommended</div>
+          <div class="fleet-hero-desc" id="fleet-desc"></div>
+        </div>
+      </div>
+
+      <!-- Panel C -->
+      <div class="out-card">
+        <div class="out-card-title">C — Daily Schedule</div>
+        <div class="gantt-scroll">
+          <canvas id="gantt-canvas"></canvas>
+        </div>
+        <div class="gantt-legend">
+          <div class="gantt-legend-item">
+            <div class="gantt-legend-swatch" style="background:var(--peter)"></div>
+            Active (running)
+          </div>
+          <div class="gantt-legend-item">
+            <div class="gantt-legend-swatch" style="background:var(--t3)"></div>
+            Charging
+          </div>
+          <div class="gantt-legend-item">
+            <div class="gantt-legend-swatch" style="background:rgba(201,104,0,.15);border:1px solid rgba(201,104,0,.35)"></div>
+            Peak hours window
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.calc-output -->
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <span>Certis Group · Security Robot Deployment Advisory · 2025</span>
+  <span class="ai-badge">✦ Built with AI</span>
+</footer>
+
+<script>
+/* ── DATA ── */
+const ZONES = {
+  z1: {
+    ey:'Zone 1', nm:'Main Entrance / Exit',
+    robot:'Casey', rfull:'Indoor Security Robot',
+    cap:'Monitors crowd density, detects overcrowding, and provides a visible indoor patrol presence.',
+    rat:'Monitors human traffic flow at entry and exit points. Detects overcrowding that could impede safe evacuation during emergencies.',
+    color:'var(--casey)', bg:'var(--casey-bg)',
+    groups:['zg1'],
+  },
+  z2: {
+    ey:'Zone 2', nm:'PUDO (Pick-Up Drop-Off Point)',
+    robot:'PeTER', rfull:'Patrol & Traffic Enforcement Robot',
+    cap:'Streams live curbside video to the ops control room; flags vehicles stationary beyond 5 minutes for PA intervention or enforcement.',
+    rat:'Streams live curbside video to the ops control room. Flags vehicles stationary beyond 5 minutes, enabling the control room to intervene via PA system or issue a fine. PeTER detects and escalates — it does not act directly.',
+    color:'var(--peter)', bg:'var(--peter-bg)',
+    groups:['zg2'],
+  },
+  z3: {
+    ey:'Zone 3', nm:'Indoor Congregation Zones',
+    robot:'Casey', rfull:'Indoor Security Robot',
+    cap:'Monitors crowd density, detects overcrowding, and provides a visible indoor patrol presence.',
+    rat:'Detects overcrowding during peak meal hours and large-scale events such as sales and roadshows. Particularly important in malls with high footfall where crowd density can obstruct pathways and complicate emergency evacuation.',
+    color:'var(--casey)', bg:'var(--casey-bg)',
+    groups:['zg3'],
+  },
+  z4: {
+    ey:'Zone 4', nm:'Indoor Common Areas',
+    robot:'Crystal', rfull:'Indoor Concierge Robot',
+    cap:'Provides real-time visitor interaction, directional assistance, and facial recognition to support missing persons cases.',
+    rat:'Handles requests for directional information and supports missing child cases during high-footfall events. Visible presence near escalators and sensitive areas also serves as a deterrent to voyeurism incidents.',
+    color:'var(--crystal)', bg:'var(--crystal-bg)',
+    groups:['zg4a','zg4b','zg4c'],
+  },
+};
+
+/* Robot SVG icons */
+function robotIcon(robot, color) {
+  const c = color;
+  const icons = {
+    Casey:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect x="7" y="9" width="12" height="11" rx="2" style="fill:${c}"/>
+      <rect x="9" y="5" width="8" height="5" rx="1" style="fill:${c}"/>
+      <circle cx="10.5" cy="13" r="1.8" fill="white"/>
+      <circle cx="15.5" cy="13" r="1.8" fill="white"/>
+      <rect x="4" y="13" width="3" height="5" rx="1" style="fill:${c};opacity:.7"/>
+      <rect x="19" y="13" width="3" height="5" rx="1" style="fill:${c};opacity:.7"/>
+      <rect x="9.5" y="20" width="2.5" height="4" rx="1" style="fill:${c};opacity:.7"/>
+      <rect x="14" y="20" width="2.5" height="4" rx="1" style="fill:${c};opacity:.7"/>
+      <line x1="13" y1="5" x2="13" y2="3" stroke="${c}" stroke-width="1.5"/>
+      <circle cx="13" cy="2" r="1.5" style="fill:${c};opacity:.5"/>
+    </svg>`,
+    PeTER:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect x="5" y="9" width="16" height="9" rx="2" style="fill:${c}"/>
+      <rect x="8" y="5" width="10" height="5" rx="1" style="fill:${c}"/>
+      <circle cx="9.5" cy="13" r="1.8" fill="white"/>
+      <circle cx="16.5" cy="13" r="1.8" fill="white"/>
+      <rect x="3" y="11" width="3" height="5" rx="1" style="fill:${c};opacity:.7"/>
+      <rect x="20" y="11" width="3" height="5" rx="1" style="fill:${c};opacity:.7"/>
+      <rect x="11" y="18" width="4" height="5" rx="2" style="fill:${c};opacity:.6"/>
+      <rect x="7"  y="22" width="12" height="3" rx="1" style="fill:${c};opacity:.4"/>
+      <circle cx="9"  cy="23.5" r="1.5" style="fill:${c}"/>
+      <circle cx="17" cy="23.5" r="1.5" style="fill:${c}"/>
+    </svg>`,
+    Crystal:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect x="8" y="9" width="10" height="12" rx="3" style="fill:${c}"/>
+      <rect x="10" y="5" width="6" height="5" rx="2" style="fill:${c}"/>
+      <circle cx="10.5" cy="13.5" r="1.5" fill="white" opacity=".9"/>
+      <circle cx="15.5" cy="13.5" r="1.5" fill="white" opacity=".9"/>
+      <path d="M11 17 Q13 18.5 15 17" stroke="white" stroke-width="1" stroke-linecap="round" fill="none" opacity=".8"/>
+      <rect x="5" y="12" width="3" height="7" rx="1.5" style="fill:${c};opacity:.6"/>
+      <rect x="18" y="12" width="3" height="7" rx="1.5" style="fill:${c};opacity:.6"/>
+      <rect x="10" y="21" width="2.5" height="4" rx="1" style="fill:${c};opacity:.6"/>
+      <rect x="13.5" y="21" width="2.5" height="4" rx="1" style="fill:${c};opacity:.6"/>
+      <line x1="13" y1="5" x2="13" y2="2.5" stroke="${c}" stroke-width="1.5"/>
+      <path d="M11 2.5 L13 0.5 L15 2.5" style="fill:${c};opacity:.5"/>
+    </svg>`,
+  };
+  return icons[robot] || icons.Casey;
+}
+
+/* ── NAV ── */
+function go(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  window.scrollTo(0,0);
+  if (n === 4) setTimeout(runCalc, 60);
+}
+
+/* ── ZONE SELECTION ── */
+let activeZone = null;
+function selectZone(zid) {
+  const z = ZONES[zid];
+  if (!z) return;
+  // deselect all
+  document.querySelectorAll('.zone-g').forEach(g => g.classList.remove('sel'));
+  // select target groups
+  z.groups.forEach(id => { const el=document.getElementById(id); if(el) el.classList.add('sel'); });
+  activeZone = zid;
+
+  // populate panel
+  document.getElementById('ip-ey').textContent = z.ey;
+  document.getElementById('ip-nm').textContent = z.nm;
+
+  const rn = document.getElementById('ip-rname');
+  rn.textContent = z.robot;
+  rn.style.color = `var(--${z.robot==='PeTER'?'peter':z.robot.toLowerCase()})`;
+
+  document.getElementById('ip-rfull').textContent = z.rfull;
+  document.getElementById('ip-cap').textContent   = z.cap;
+  document.getElementById('ip-rat').textContent   = z.rat;
+
+  const circle = document.getElementById('ip-circle');
+  const rkey = z.robot==='PeTER'?'peter':z.robot.toLowerCase();
+  circle.style.background = `var(--${rkey}-bg)`;
+  // resolve CSS variable color for icon
+  const colorVal = getComputedStyle(document.documentElement).getPropertyValue(`--${rkey}`).trim();
+  circle.innerHTML = robotIcon(z.robot, colorVal || '#1E96B0');
+
+  // Show/hide PUDO toggle section
+  const toggleSec = document.getElementById('pudo-toggle-sec');
+  if (zid === 'z2') {
+    toggleSec.classList.add('visible');
+    setPudoMode('off');
+  } else {
+    toggleSec.classList.remove('visible');
+  }
+
+  document.getElementById('infopanel').classList.add('open');
+}
+
+/* ── PUDO PEAK / OFF-PEAK TOGGLE ── */
+let pudoMode = 'off';
+function setPudoMode(mode) {
+  pudoMode = mode;
+  const numEl  = document.getElementById('pudo-count');
+  const lblEl  = document.getElementById('pudo-count-label');
+  const covEl  = document.getElementById('pudo-coverage');
+  const noteEl = document.getElementById('pudo-note');
+  const iconEl = document.getElementById('pudo-icon-slot');
+  const btnOff = document.getElementById('pudo-btn-off');
+  const btnPeak = document.getElementById('pudo-btn-on');
+
+  // Toggle button states
+  btnOff.classList.toggle('active',  mode === 'off');
+  btnPeak.classList.toggle('active', mode === 'peak');
+
+  // Fade out, update, fade in
+  numEl.classList.add('fade');
+  setTimeout(() => {
+    const peterColor = getComputedStyle(document.documentElement).getPropertyValue('--peter').trim();
+    iconEl.innerHTML = robotIcon('PeTER', peterColor || '#C96800');
+
+    if (mode === 'off') {
+      numEl.textContent  = '1';
+      lblEl.textContent  = 'PeTER robot';
+      covEl.textContent  = 'Coverage: 3,000 sq ft (full zone)';
+      noteEl.innerHTML   = '1 robot provides full zone coverage during off-peak hours.';
+    } else {
+      numEl.textContent  = '3';
+      lblEl.textContent  = 'PeTER robots';
+      covEl.textContent  = '1,000 sq ft per robot';
+      noteEl.innerHTML   = 'Higher pedestrian and vehicle density reduces each robot\'s effective line of sight. <span>1 robot per 1,000 sq ft</span> recommended.';
+    }
+    numEl.classList.remove('fade');
+  }, 120);
+}
+
+function closePanel() {
+  document.getElementById('infopanel').classList.remove('open');
+  document.querySelectorAll('.zone-g').forEach(g => g.classList.remove('sel'));
+  activeZone = null;
+}
+
+/* ── THEME ── */
+let darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+function toggleTheme() {
+  darkMode = !darkMode;
+  document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+  if (document.getElementById('s4').classList.contains('active')) setTimeout(runCalc, 60);
+}
+
+/* ══════════════════════════════════════
+   FLEET CALCULATOR
+══════════════════════════════════════ */
+
+function timeToH(id) {
+  const v = document.getElementById(id).value;
+  if (!v) return null;
+  const [h, m] = v.split(':').map(Number);
+  return h + m / 60;
+}
+
+function getCalcInputs() {
+  return {
+    mallOpen:    timeToH('fc-open'),
+    mallClose:   timeToH('fc-close'),
+    peakStart:   timeToH('fc-peak-start'),
+    peakEnd:     timeToH('fc-peak-end'),
+    zoneArea:    parseFloat(document.getElementById('fc-area').value),
+    offPeakSqft: parseFloat(document.getElementById('fc-offpeak-sqft').value),
+    peakSqft:    parseFloat(document.getElementById('fc-peak-sqft').value),
+    runTime:     parseFloat(document.getElementById('fc-run').value),
+    chargeTime:  parseFloat(document.getElementById('fc-charge').value),
+  };
+}
+
+function calcFleet(inp) {
+  const STEP = 0.25; // 15-min resolution
+  const offR  = Math.ceil(inp.zoneArea / inp.offPeakSqft);
+  const peakR = Math.ceil(inp.zoneArea / inp.peakSqft);
+
+  function demand(t) {
+    return (t >= inp.peakStart && t < inp.peakEnd) ? peakR : offR;
+  }
+
+  // fleet = array of robots; each robot = array of {start, end, type:'run'|'charge'}
+  const fleet = [];
+
+  function isRunning(robot, t) {
+    for (const s of robot) {
+      if (s.type === 'run' && s.start <= t + 1e-9 && t < s.end - 1e-9) return true;
+    }
+    return false;
+  }
+
+  function lastEnd(robot) {
+    return robot.length === 0 ? -Infinity : robot[robot.length - 1].end;
+  }
+
+  function deployFrom(robot, fromTime) {
+    let t = fromTime;
+    while (t < inp.mallClose - 1e-9) {
+      const runEnd = Math.min(t + inp.runTime, inp.mallClose);
+      robot.push({ start: t, end: runEnd, type: 'run' });
+      t = runEnd;
+      if (t < inp.mallClose - 1e-9) {
+        const chargeEnd = Math.min(t + inp.chargeTime, inp.mallClose);
+        robot.push({ start: t, end: chargeEnd, type: 'charge' });
+        t = chargeEnd;
+      }
+    }
+  }
+
+  for (let t = inp.mallOpen; t < inp.mallClose - 1e-9; t += STEP) {
+    const req    = demand(t);
+    const active = fleet.filter(r => isRunning(r, t)).length;
+    if (active >= req) continue;
+
+    const shortfall = req - active;
+    for (let n = 0; n < shortfall; n++) {
+      // Reuse a robot that has finished all its scheduled segments
+      const idle = fleet.find(r => lastEnd(r) <= t + 1e-9 && !isRunning(r, t));
+      if (idle) {
+        deployFrom(idle, t);
+      } else {
+        if (fleet.length >= 30) break;
+        const bot = [];
+        deployFrom(bot, t);
+        fleet.push(bot);
+      }
+    }
+  }
+
+  return { offR, peakR, fleetSize: fleet.length, fleet, inp };
+}
+
+function renderResults(res) {
+  const { offR, peakR, fleetSize, fleet, inp } = res;
+  const out = document.getElementById('calc-output');
+  out.style.display = 'flex';
+
+  const cs       = getComputedStyle(document.documentElement);
+  const peterCol = cs.getPropertyValue('--peter').trim() || '#C96800';
+
+  // ── Panel A ──
+  document.getElementById('stat-offr').textContent = offR;
+  document.getElementById('stat-offr-ratio').textContent =
+    offR + ' robot' + (offR > 1 ? 's' : '') + ' × ' +
+    Math.ceil(inp.zoneArea / offR).toLocaleString() + ' sq ft';
+
+  const offIcons = document.getElementById('stat-offr-icons');
+  offIcons.innerHTML = '';
+  for (let i = 0; i < Math.min(offR, 6); i++) offIcons.innerHTML += robotIcon('PeTER', peterCol);
+  if (offR > 6) offIcons.innerHTML += '<span style="font-size:12px;color:var(--t3);align-self:center">+' + (offR - 6) + '</span>';
+
+  document.getElementById('stat-peakr').textContent = peakR;
+  document.getElementById('stat-peakr-ratio').textContent =
+    peakR + ' robot' + (peakR > 1 ? 's' : '') + ' × ' +
+    Math.ceil(inp.zoneArea / peakR).toLocaleString() + ' sq ft';
+
+  const peakIcons = document.getElementById('stat-peakr-icons');
+  peakIcons.innerHTML = '';
+  for (let i = 0; i < Math.min(peakR, 6); i++) peakIcons.innerHTML += robotIcon('PeTER', '#B83500');
+  if (peakR > 6) peakIcons.innerHTML += '<span style="font-size:12px;color:var(--t3);align-self:center">+' + (peakR - 6) + '</span>';
+
+  // ── Panel B ──
+  document.getElementById('fleet-num').textContent = fleetSize;
+  document.getElementById('fleet-label').textContent =
+    'PeTER robot' + (fleetSize !== 1 ? 's' : '') + ' recommended';
+  const totalH = (inp.mallClose - inp.mallOpen).toFixed(0);
+  document.getElementById('fleet-desc').textContent =
+    peakR + ' robot' + (peakR > 1 ? 's' : '') + ' run simultaneously at peak. ' +
+    'With a ' + inp.runTime + 'h run / ' + inp.chargeTime + 'h charge cycle, ' +
+    fleetSize + ' robot' + (fleetSize !== 1 ? 's are' : ' is') +
+    ' needed to maintain coverage across a ' + totalH + '-hour operating day.';
+
+  // ── Panel C ──
+  drawGantt(fleet, inp);
+}
+
+function drawRoundRect(ctx, x, y, w, h, r) {
+  if (w < 1) return;
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawGantt(fleet, inp) {
+  const canvas   = document.getElementById('gantt-canvas');
+  canvas.width = canvas.width; // force full clear
+  const ROW_H    = 34;
+  const LABEL_W  = 46;
+  const AXIS_H   = 28;
+  const PAD_BOT  = 10;
+  const totalH   = inp.mallClose - inp.mallOpen;
+  const nRows    = fleet.length;
+
+  const containerW = canvas.parentElement.clientWidth || 640;
+  const chartW     = Math.max(580, containerW);
+  const dataW      = chartW - LABEL_W;
+
+  canvas.width  = chartW;
+  canvas.height = AXIS_H + nRows * ROW_H + PAD_BOT;
+  canvas.style.minWidth = chartW + 'px';
+
+  const ctx = canvas.getContext('2d');
+  const cs  = getComputedStyle(document.documentElement);
+
+  const colBg     = cs.getPropertyValue('--surface').trim()  || '#fff';
+  const colBorder = cs.getPropertyValue('--border').trim()   || '#C8D8EC';
+  const colT2     = cs.getPropertyValue('--t2').trim()       || '#4A6FA5';
+  const colT3     = cs.getPropertyValue('--t3').trim()       || '#8A9BBC';
+  const colPeter  = cs.getPropertyValue('--peter').trim()    || '#C96800';
+
+  ctx.fillStyle = colBg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  function tX(t) { return LABEL_W + ((t - inp.mallOpen) / totalH) * dataW; }
+
+  // Peak background band
+  const px1 = tX(Math.max(inp.peakStart, inp.mallOpen));
+  const px2 = tX(Math.min(inp.peakEnd,   inp.mallClose));
+  ctx.fillStyle = 'rgba(201,104,0,.10)';
+  ctx.fillRect(px1, 0, px2 - px1, AXIS_H + nRows * ROW_H);
+  ctx.strokeStyle = 'rgba(201,104,0,.28)';
+  ctx.lineWidth   = 1;
+  ctx.setLineDash([4, 3]);
+  [px1, px2].forEach(px => {
+    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, AXIS_H + nRows * ROW_H); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // X-axis grid lines + labels
+  ctx.font      = '10px system-ui,sans-serif';
+  ctx.textAlign = 'center';
+  for (let h = Math.floor(inp.mallOpen); h <= Math.ceil(inp.mallClose); h++) {
+    const offset = h - inp.mallOpen;
+    if (offset < -1e-9 || h > inp.mallClose + 1e-9) continue;
+    if (offset % 2 !== 0 && Math.abs(h - inp.mallOpen) > 1e-9 && Math.abs(h - inp.mallClose) > 1e-9) continue;
+    const x = tX(h);
+    ctx.fillStyle   = colT3;
+    ctx.fillText(String(h % 24).padStart(2, '0') + ':00', x, AXIS_H - 7);
+    ctx.strokeStyle = colBorder;
+    ctx.lineWidth   = 0.5;
+    ctx.beginPath(); ctx.moveTo(x, AXIS_H - 2); ctx.lineTo(x, AXIS_H + nRows * ROW_H); ctx.stroke();
+  }
+
+  // Robot rows
+  fleet.forEach((robot, ri) => {
+    const y0 = AXIS_H + ri * ROW_H;
+
+    // Alternating row tint
+    if (ri % 2 === 1) {
+      ctx.fillStyle = 'rgba(0,0,0,.025)';
+      ctx.fillRect(LABEL_W, y0, dataW, ROW_H);
+    }
+
+    // Row label
+    ctx.fillStyle  = colT2;
+    ctx.font       = 'bold 11px system-ui,sans-serif';
+    ctx.textAlign  = 'right';
+    ctx.fillText('R' + (ri + 1), LABEL_W - 6, y0 + ROW_H / 2 + 4);
+
+    // Segments
+    robot.forEach(seg => {
+      const sx = tX(seg.start);
+      const ex = tX(seg.end);
+      const bw = Math.max(ex - sx - 1.5, 2);
+      ctx.fillStyle = seg.type === 'run' ? colPeter : colT3;
+      drawRoundRect(ctx, sx + 1, y0 + 5, bw, ROW_H - 10, 3);
+    });
+
+    // Row divider
+    ctx.strokeStyle = colBorder;
+    ctx.lineWidth   = 0.5;
+    ctx.beginPath(); ctx.moveTo(LABEL_W, y0 + ROW_H); ctx.lineTo(LABEL_W + dataW, y0 + ROW_H); ctx.stroke();
+  });
+
+  // Left border line
+  ctx.strokeStyle = colBorder;
+  ctx.lineWidth   = 1;
+  ctx.beginPath(); ctx.moveTo(LABEL_W, AXIS_H); ctx.lineTo(LABEL_W, AXIS_H + nRows * ROW_H); ctx.stroke();
+}
+
+let _calcTimer = null;
+function autoCalc() {
+  clearTimeout(_calcTimer);
+  _calcTimer = setTimeout(runCalc, 320);
+}
+
+function hToTime(h) {
+  const hh = Math.floor(h);
+  const mm  = Math.round((h - hh) * 60);
+  return String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
+}
+
+function showCalcError(msg) {
+  const el = document.getElementById('calc-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideCalcError() {
+  document.getElementById('calc-error').style.display = 'none';
+}
+
+function runCalc() {
+  let inp = getCalcInputs();
+
+  // Part A: auto-clamp peak hours to mall hours
+  if (inp.mallOpen !== null && inp.mallClose !== null &&
+      inp.peakStart !== null && inp.peakEnd !== null) {
+    let changed = false;
+    if (inp.peakStart < inp.mallOpen) {
+      inp.peakStart = inp.mallOpen;
+      document.getElementById('fc-peak-start').value = hToTime(inp.mallOpen);
+      changed = true;
+    }
+    if (inp.peakEnd > inp.mallClose) {
+      inp.peakEnd = inp.mallClose;
+      document.getElementById('fc-peak-end').value = hToTime(inp.mallClose);
+      changed = true;
+    }
+    if (inp.peakEnd <= inp.peakStart) {
+      inp.peakEnd = inp.peakStart + 1;
+      document.getElementById('fc-peak-end').value = hToTime(inp.peakEnd);
+      changed = true;
+    }
+  }
+
+  // Part B: validate remaining conditions and show errors
+  if (inp.mallOpen === null || inp.mallClose === null ||
+      inp.peakStart === null || inp.peakEnd === null) {
+    showCalcError('Please fill in all time fields.');
+    return;
+  }
+  if (isNaN(inp.zoneArea) || isNaN(inp.offPeakSqft) || isNaN(inp.peakSqft) ||
+      isNaN(inp.runTime)  || isNaN(inp.chargeTime)) {
+    showCalcError('Please fill in all numeric fields.');
+    return;
+  }
+  if (inp.mallClose <= inp.mallOpen) {
+    showCalcError('Mall closing time must be after opening time.');
+    return;
+  }
+  if (inp.peakEnd <= inp.peakStart) {
+    showCalcError('Peak hours end must be after peak hours start.');
+    return;
+  }
+  if (inp.runTime <= 0 || inp.chargeTime <= 0) {
+    showCalcError('Robot run time and charge time must be greater than zero.');
+    return;
+  }
+  if (inp.zoneArea <= 0 || inp.offPeakSqft <= 0 || inp.peakSqft <= 0) {
+    showCalcError('Zone area and coverage values must be greater than zero.');
+    return;
+  }
+
+  hideCalcError();
+  const res = calcFleet(inp);
+  renderResults(res);
+
+  // Scroll Gantt back to start after redraw
+  const scroll = document.querySelector('.gantt-scroll');
+  if (scroll) scroll.scrollLeft = 0;
+}
+</script>
+</body>
+</html>
